@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARNAVAL CORUMBÁ 2027 — TV Morena</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #f4f3ef;
+      color: #18181b;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid #e4e2dc;
+    }
+    .tab-active {
+      background-color: #3b0764;
+      color: #ffffff;
+      box-shadow: 0 4px 14px -2px rgba(59, 7, 100, 0.35);
+    }
+    .tab-inactive {
+      background-color: #ffffff;
+      color: #3f3f46;
+      border: 1px solid #e4e2dc;
+    }
+    .tab-inactive:hover {
+      background-color: #faf9f6;
+      border-color: #d4d4d8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Cabeçalho -->
+  <header id="mainHeader" class="bg-white border-b border-zinc-200 sticky top-0 z-30 transition-all duration-200">
+    <div id="headerTopContainer" class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+        <!-- Botão de menu apenas nas abas secundárias -->
+        <button id="headerMenuBtn" type="button" onclick="toggleQuickMenu()" aria-label="Abrir menu de navegação"
+          class="hidden w-9 h-9 rounded-xl bg-zinc-100 hover:bg-purple-50 text-zinc-800 hover:text-purple-950 border border-zinc-300 flex items-center justify-center shrink-0 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <!-- Logos Globeleza, TV Morena e MS1 -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div class="h-10 sm:h-11 px-2 rounded-xl bg-gradient-to-br from-fuchsia-950 via-purple-900 to-amber-500 flex items-center justify-center shadow">
+            <img src="logo globeleza.svg" alt="Globeleza" class="h-7 sm:h-8 w-auto object-contain"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+            <span class="hidden text-white font-extrabold text-[11px] tracking-tight">GLOBELEZA</span>
+          </div>
+          <div class="h-10 sm:h-11 px-2 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-center shadow-sm">
+            <img src="Logotipo_da_TV_Morena.png" alt="TV Morena" class="h-7 sm:h-8 w-auto object-contain"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+            <span class="hidden text-zinc-900 font-extrabold text-[11px] tracking-tight">TV MORENA</span>
+          </div>
+          <div class="h-10 sm:h-11 px-2 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-center shadow-sm">
+            <img src="logo ms1.png" alt="MS1" class="h-6 sm:h-7 w-auto object-contain"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+            <span class="hidden text-blue-900 font-extrabold text-[11px] tracking-tight">MS1</span>
+          </div>
+        </div>
+
+        <div class="min-w-0">
+          <div id="headerMetaBadges" class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+              Cobertura Jornalística
+            </span>
+            <span id="connectionBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-zinc-200 text-zinc-800">
+              Conectando ao Google Sheets...
+            </span>
+          </div>
+          <h1 id="headerTitle" class="text-sm sm:text-xl font-extrabold text-zinc-900 tracking-tight mt-0.5 truncate">
+            CARNAVAL CORUMBÁ 2027 <span class="text-purple-800">— TV Morena</span>
+          </h1>
+        </div>
+      </div>
+
+      <div id="headerRightControls" class="flex flex-wrap items-center gap-2">
+        <!-- Contador regressivo de dias para o 1º desfile (07/02/2027) -->
+        <div id="countdownDesfileBadge" class="px-3 py-1.5 rounded-xl bg-purple-950 text-amber-300 text-xs font-extrabold shadow-sm flex items-center gap-1.5">
+          <span>Faltam</span>
+          <span id="diasParaDesfile" class="text-sm text-white">--</span>
+          <span id="labelDiasDesfile">dias para o 1º desfile</span>
+        </div>
+
+        <button type="button" onclick="refreshAllData()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 transition cursor-pointer">
+          Sincronizar Agora
+        </button>
+        <button id="btnExportJson" type="button" onclick="exportBackupJson()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-300 transition cursor-pointer">
+          Baixar Backup JSON
+        </button>
+        <button type="button" onclick="openConfigModal()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-300 transition cursor-pointer">
+          Configurar Planilha
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegação por Abas (visível apenas na aba Início) -->
+    <div id="headerTabsBar" class="max-w-7xl mx-auto px-3 sm:px-6 pb-3 flex items-center gap-2 overflow-x-auto">
+      <button id="nav-inicio" type="button" onclick="switchTab('inicio')" class="tab-active px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+        Início
+      </button>
+      <button id="nav-pautas" type="button" onclick="switchTab('pautas')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+        Pautas
+      </button>
+      <button id="nav-escolas" type="button" onclick="switchTab('escolas')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+        Escolas de Samba
+      </button>
+      <button id="nav-enredos" type="button" onclick="switchTab('enredos')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+        Enredos &amp; Exibição
+      </button>
+      <button id="nav-desfiles" type="button" onclick="switchTab('desfiles')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+        Ordem dos Desfiles
+      </button>
+      <button id="nav-expediente" type="button" onclick="switchTab('expediente')" class="tab-inactive px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer">
+        Expediente
+      </button>
+    </div>
+
+    <!-- Menu suspenso acionado pelo botão ☰ nas abas secundárias -->
+    <div id="quickMenuDropdown" class="hidden border-t border-zinc-200 bg-white shadow-xl">
+      <div class="max-w-7xl mx-auto px-4 py-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-900">Navegação &amp; Ferramentas</span>
+          <button type="button" onclick="closeQuickMenu()" class="text-xs font-bold text-zinc-500 hover:text-zinc-900 cursor-pointer">Fechar &times;</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          <button type="button" onclick="switchTab('inicio')" class="px-3 py-2 rounded-xl bg-zinc-50 hover:bg-purple-50 border border-zinc-200 text-left text-xs font-bold text-zinc-800 hover:text-purple-950 transition cursor-pointer">
+            Início
+          </button>
+          <button type="button" onclick="switchTab('pautas')" class="px-3 py-2 rounded-xl bg-zinc-50 hover:bg-purple-50 border border-zinc-200 text-left text-xs font-bold text-zinc-800 hover:text-purple-950 transition cursor-pointer">
+            Pautas
+          </button>
+          <button type="button" onclick="switchTab('escolas')" class="px-3 py-2 rounded-xl bg-zinc-50 hover:bg-purple-50 border border-zinc-200 text-left text-xs font-bold text-zinc-800 hover:text-purple-950 transition cursor-pointer">
+            Escolas de Samba
+          </button>
+          <button type="button" onclick="switchTab('enredos')" class="px-3 py-2 rounded-xl bg-zinc-50 hover:bg-purple-50 border border-zinc-200 text-left text-xs font-bold text-zinc-800 hover:text-purple-950 transition cursor-pointer">
+            Enredos &amp; Exibição
+          </button>
+          <button type="button" onclick="switchTab('desfiles')" class="px-3 py-2 rounded-xl bg-zinc-50 hover:bg-purple-50 border border-zinc-200 text-left text-xs font-bold text-zinc-800 hover:text-purple-950 transition cursor-pointer">
+            Ordem dos Desfiles
+          </button>
+          <button type="button" onclick="switchTab('expediente')" class="px-3 py-2 rounded-xl bg-zinc-50 hover:bg-purple-50 border border-zinc-200 text-left text-xs font-bold text-zinc-800 hover:text-purple-950 transition cursor-pointer">
+            Expediente
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="dropdownConnBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-800">
+              Google Sheets
+            </span>
+            <span id="dropdownCountdown" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-950">
+              -- dias para o 1º desfile
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="closeQuickMenu(); refreshAllData();" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 cursor-pointer">
+              Sincronizar Agora
+            </button>
+            <button type="button" onclick="closeQuickMenu(); exportBackupJson();" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-300 cursor-pointer">
+              Baixar Backup JSON
+            </button>
+            <button type="button" onclick="closeQuickMenu(); openConfigModal();" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-300 cursor-pointer">
+              Configurar Planilha
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Aviso de configuração ou sincronização -->
+  <div id="statusBanner" class="hidden bg-amber-50 border-b border-amber-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950">
+      <span id="statusBannerText">Configure a URL do Google Apps Script para sincronizar com a planilha em todos os dispositivos.</span>
+      <button type="button" onclick="openConfigModal()" class="px-2.5 py-1 rounded bg-amber-200 hover:bg-amber-300 font-semibold cursor-pointer">
+        Colar URL do Apps Script
+      </button>
+    </div>
+  </div>
+
+  <!-- Mensagem não-bloqueante de feedback (substitui alert/confirm) -->
+  <div id="feedbackBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
+    <div id="feedbackBannerBox" class="rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 border">
+      <span id="feedbackBannerText"></span>
+      <button type="button" onclick="hideFeedback()" class="font-bold text-base leading-none cursor-pointer">&times;</button>
+    </div>
+  </div>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-6">
+
+    <!-- ABA 0: INÍCIO -->
+    <section id="view-inicio" class="space-y-6">
+      <!-- Cards de Resumo (exclusivos da aba Início) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Total de Pautas</p>
+          <p id="kpiTotalPautas" class="text-2xl sm:text-3xl font-extrabold text-zinc-900 mt-1">0</p>
+          <p class="text-xs text-zinc-500 mt-1">Cobertura Carnaval 2027</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Em Produção / Exibição</p>
+          <p id="kpiAtivasPautas" class="text-2xl sm:text-3xl font-extrabold text-purple-900 mt-1">0</p>
+          <p class="text-xs text-zinc-500 mt-1">Pautas em andamento</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Agremiações</p>
+          <p id="kpiEscolas" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">10</p>
+          <p class="text-xs text-zinc-500 mt-1">Escolas de samba de Corumbá</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Desfiles na Passarela</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-zinc-900 mt-1">07 e 08/02</p>
+          <p class="text-xs text-zinc-500 mt-1">Domingo e Segunda de 2027</p>
+        </div>
+      </div>
+
+      <!-- Banner de Destaque -->
+      <div class="rounded-3xl overflow-hidden bg-gradient-to-r from-indigo-950 via-purple-950 to-fuchsia-900 text-white shadow-xl border border-purple-800/40">
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 p-6 sm:p-8">
+          <div class="lg:col-span-7 space-y-3">
+            <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/30">
+              Central de Pautas • Corumbá 2027
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+              Acompanhamento da Cobertura — Globeleza, TV Morena &amp; MS1
+            </h2>
+            <p class="text-sm sm:text-base text-purple-100/90 leading-relaxed">
+              Escolha um atalho abaixo para abrir as pautas, consultar ou editar as 10 escolas de samba, conferir o cronograma de exibição na TV, acompanhar os desfiles ou abrir o expediente.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <div class="flex items-center gap-2 bg-white/10 backdrop-blur px-3.5 py-2 rounded-2xl border border-white/15">
+                <img src="logo globeleza.svg" alt="Globeleza" class="h-7 w-auto object-contain"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+                <span class="hidden text-xs font-extrabold">GLOBELEZA</span>
+                <span class="text-xs font-bold text-amber-200">Carnaval 2027</span>
+              </div>
+              <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-2xl text-zinc-900 shadow">
+                <img src="Logotipo_da_TV_Morena.png" alt="TV Morena" class="h-7 w-auto object-contain"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+                <span class="hidden text-xs font-extrabold">TV MORENA</span>
+              </div>
+              <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-2xl text-zinc-900 shadow">
+                <img src="logo ms1.png" alt="MS1" class="h-6 w-auto object-contain"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+                <span class="hidden text-xs font-extrabold">MS1</span>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl overflow-hidden border-2 border-amber-300/40 shadow-2xl bg-indigo-950">
+              <img src="Carnaval_Globeleza_29.jpg" alt="Carnaval Globeleza" class="w-full h-52 sm:h-60 object-cover"
+                onerror="this.onerror=null; this.src='https://placehold.co/640x360/2e1065/fde047?text=CARNAVAL+GLOBELEZA+2027';" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Atalhos Principais -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <button type="button" onclick="switchTab('pautas')" class="glass-card rounded-2xl p-5 text-left hover:border-purple-500 hover:shadow-md transition cursor-pointer group flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900 mb-2">
+              Redação
+            </span>
+            <h3 class="text-base font-extrabold text-zinc-900 group-hover:text-purple-900">Pautas da Cobertura</h3>
+            <p class="text-xs text-zinc-600 mt-1">Retrancas, gravações, exibição, duração, status e escolas.</p>
+          </div>
+          <span class="text-xs font-bold text-purple-800 mt-4 inline-block">Abrir Pautas &rarr;</span>
+        </button>
+
+        <button type="button" onclick="switchTab('escolas')" class="glass-card rounded-2xl p-5 text-left hover:border-purple-500 hover:shadow-md transition cursor-pointer group flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 mb-2">
+              10 Agremiações
+            </span>
+            <h3 class="text-base font-extrabold text-zinc-900 group-hover:text-purple-900">Escolas de Samba</h3>
+            <p class="text-xs text-zinc-600 mt-1">Fichas completas, cargos, bateria, endereço, Instagram e samba.</p>
+          </div>
+          <span class="text-xs font-bold text-purple-800 mt-4 inline-block">Abrir Escolas &rarr;</span>
+        </button>
+
+        <button type="button" onclick="switchTab('enredos')" class="glass-card rounded-2xl p-5 text-left hover:border-purple-500 hover:shadow-md transition cursor-pointer group flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-fuchsia-100 text-fuchsia-900 mb-2">
+              Grade na TV
+            </span>
+            <h3 class="text-base font-extrabold text-zinc-900 group-hover:text-purple-900">Enredos &amp; Exibição</h3>
+            <p class="text-xs text-zinc-600 mt-1">Temas 2027, áudio dos sambas e cronograma semanal na TV.</p>
+          </div>
+          <span class="text-xs font-bold text-purple-800 mt-4 inline-block">Abrir Enredos &amp; Exibição &rarr;</span>
+        </button>
+
+        <button type="button" onclick="switchTab('desfiles')" class="glass-card rounded-2xl p-5 text-left hover:border-purple-500 hover:shadow-md transition cursor-pointer group flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 mb-2">
+              07 e 08/02
+            </span>
+            <h3 class="text-base font-extrabold text-zinc-900 group-hover:text-purple-900">Ordem dos Desfiles</h3>
+            <p class="text-xs text-zinc-600 mt-1">Sequência oficial das duas noites de desfile em Corumbá.</p>
+          </div>
+          <span class="text-xs font-bold text-purple-800 mt-4 inline-block">Abrir Ordem dos Desfiles &rarr;</span>
+        </button>
+
+        <button type="button" onclick="switchTab('expediente')" class="glass-card rounded-2xl p-5 text-left hover:border-purple-500 hover:shadow-md transition cursor-pointer group flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 mb-2">
+              Créditos &amp; Tempo
+            </span>
+            <h3 class="text-base font-extrabold text-zinc-900 group-hover:text-purple-900">Expediente</h3>
+            <p class="text-xs text-zinc-600 mt-1">Produção, supervisão, link do MS1 e minutagem exibida.</p>
+          </div>
+          <span class="text-xs font-bold text-purple-800 mt-4 inline-block">Abrir Expediente &rarr;</span>
+        </button>
+      </div>
+
+      <!-- Acesso Rápido por Escola -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-extrabold text-zinc-900">Acesso Rápido por Escola</h3>
+            <p class="text-xs sm:text-sm text-zinc-600">Clique em uma escola para ir direto à ficha completa dela.</p>
+          </div>
+          <button type="button" onclick="switchTab('escolas')" class="text-xs font-bold text-purple-900 hover:underline cursor-pointer">
+            Ver todas as escolas
+          </button>
+        </div>
+        <div id="inicioEscolasShortcuts" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ABA 1: PAUTAS -->
+    <section id="view-pautas" class="hidden space-y-5">
+      <!-- Grid de blocos específicos de Pautas -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Total de Pautas</p>
+          <p id="pautaCountTotal" class="text-2xl sm:text-3xl font-extrabold text-zinc-900 mt-1">0</p>
+          <p class="text-xs text-zinc-500 mt-1">Cobertura geral</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Em Produção</p>
+          <p id="pautaCountProducao" class="text-2xl sm:text-3xl font-extrabold text-blue-900 mt-1">0</p>
+          <p class="text-xs text-zinc-500 mt-1">Em andamento</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-600">Falta produzir</p>
+          <p id="pautaCountFalta" class="text-2xl sm:text-3xl font-extrabold text-zinc-800 mt-1">0</p>
+          <p class="text-xs text-zinc-500 mt-1">A iniciar</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Aguardando Exibição</p>
+          <p id="pautaCountAguardando" class="text-2xl sm:text-3xl font-extrabold text-amber-800 mt-1">0</p>
+          <p class="text-xs text-zinc-500 mt-1">Prontas para ir ao ar</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4 col-span-2 sm:col-span-1">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Exibidas</p>
+          <p id="pautaCountExibidas" class="text-2xl sm:text-3xl font-extrabold text-emerald-800 mt-1">0</p>
+          <p class="text-xs text-zinc-500 mt-1">Já veiculadas</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-zinc-900">Pautas da Cobertura</h2>
+          <p class="text-sm text-zinc-600">Ordenadas por status (Aguardando Exibição &gt; Em produção &gt; Falta produzir &gt; Exibida) e data de gravação mais recente.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filterEscola" onchange="renderPautas()" class="px-3 py-2 rounded-xl bg-white border border-zinc-300 text-sm font-medium text-zinc-800">
+            <option value="ALL">Todas as escolas</option>
+          </select>
+          <select id="filterStatus" onchange="renderPautas()" class="px-3 py-2 rounded-xl bg-white border border-zinc-300 text-sm font-medium text-zinc-800">
+            <option value="ALL">Todos os status</option>
+            <option value="Aguardando Exibição">Aguardando Exibição</option>
+            <option value="Em produção">Em produção</option>
+            <option value="Falta produzir">Falta produzir</option>
+            <option value="Exibida">Exibida</option>
+          </select>
+          <button type="button" onclick="openPautaModal()" class="px-4 py-2 rounded-xl bg-purple-900 hover:bg-purple-800 text-white text-sm font-bold shadow cursor-pointer">
+            + Nova Pauta
+          </button>
+        </div>
+      </div>
+
+      <div id="pautasList" class="grid grid-cols-1 gap-4"></div>
+    </section>
+
+    <!-- ABA 2: ESCOLAS DE SAMBA -->
+    <section id="view-escolas" class="hidden space-y-6">
+      <!-- Tabela horizontal de participações das 10 escolas em ordem alfabética -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-zinc-900">Participações em Pautas por Escola (Ordem Alfabética)</h2>
+            <p class="text-xs text-zinc-500">Quantidade de vezes que cada agremiação aparece no total de pautas da cobertura.</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-pink-100 text-pink-900">10 Escolas</span>
+        </div>
+        <div id="participacoesResumoGrid" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-zinc-900">Escolas de Samba de Corumbá</h2>
+          <p class="text-sm text-zinc-600">Selecione uma agremiação para consultar ou editar cargos, bateria, endereço, Instagram e samba enredo.</p>
+        </div>
+        <input id="searchEscola" oninput="renderEscolasGrid()" type="text" placeholder="Buscar escola..." class="px-3.5 py-2 rounded-xl bg-white border border-zinc-300 text-sm w-full sm:w-64" />
+      </div>
+
+      <div id="escolasGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4"></div>
+
+      <!-- Ficha Detalhada da Escola Selecionada -->
+      <div id="escolaDetailCard" class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-200 pb-4">
+          <div class="space-y-1">
+            <span id="detailDesfileBadge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-900 mb-1"></span>
+            <h3 id="detailNome" class="text-2xl font-extrabold text-zinc-900"></h3>
+            <!-- Ícone do Instagram na mesma linha, antes do Endereço -->
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <span id="detailInstagramAction"></span>
+              <p id="detailEndereco" class="text-xs sm:text-sm text-zinc-600"></p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openEscolaEditModal()" class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold cursor-pointer">
+              Editar Dados da Escola
+            </button>
+            <button type="button" onclick="openIntegranteModal()" class="px-3.5 py-2 rounded-xl bg-purple-900 hover:bg-purple-800 text-white text-xs font-bold cursor-pointer">
+              + Adicionar Cargo / Integrante
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-zinc-50 rounded-xl p-4 border border-zinc-200/80">
+          <div>
+            <p class="text-[11px] font-bold uppercase text-zinc-500">Enredo 2027</p>
+            <p id="detailEnredo" class="text-sm font-semibold text-zinc-900 mt-1"></p>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase text-zinc-500">Lançamento do Enredo</p>
+            <p id="detailLancamento" class="text-sm font-semibold text-zinc-900 mt-1"></p>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase text-zinc-500">Samba Enredo</p>
+            <div id="detailSambaAction" class="mt-1.5"></div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-extrabold uppercase tracking-wider text-zinc-700 mb-3">Equipe, Cargos e Destaques</h4>
+          <div id="detailIntegrantesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: ENREDOS & EXIBIÇÃO -->
+    <section id="view-enredos" class="hidden space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-zinc-900">Enredos 2027</h2>
+          <p class="text-sm text-zinc-600">Acompanhe o lançamento e o tema de cada agremiação. Clique na nota musical para ouvir o samba ou em editar para atualizar na planilha.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-zinc-200 text-xs uppercase text-zinc-500">
+                <th class="py-3 px-3">Agremiação</th>
+                <th class="py-3 px-3">Data Lançamento</th>
+                <th class="py-3 px-3">Enredo</th>
+                <th class="py-3 px-3 text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="enredosTableBody" class="divide-y divide-zinc-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Calendário de Datas de Exibição na TV -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-extrabold text-zinc-900">Datas de Exibição na TV — Carnaval 2027</h2>
+            <p class="text-sm text-zinc-600">Grade semanal de exibição da cobertura por escola (segunda a sexta).</p>
+          </div>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-fuchsia-100 text-fuchsia-950 border border-fuchsia-200">
+            Calendário Oficial TV Morena
+          </span>
+        </div>
+
+        <div id="exibicaoCalendarContainer" class="space-y-6"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: ORDEM DOS DESFILES -->
+    <section id="view-desfiles" class="hidden space-y-4">
+      <div>
+        <h2 class="text-xl font-extrabold text-zinc-900">Ordem dos Desfiles — Carnaval Corumbá 2027</h2>
+        <p class="text-sm text-zinc-600">Sequência oficial das duas noites de desfile na passarela.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-zinc-200 pb-3">
+            <h3 class="text-lg font-extrabold text-zinc-900">Domingo — 07/02/2027</h3>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">1ª Noite</span>
+          </div>
+          <div id="desfileDia1" class="space-y-2.5"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-zinc-200 pb-3">
+            <h3 class="text-lg font-extrabold text-zinc-900">Segunda — 08/02/2027</h3>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-900">2ª Noite</span>
+          </div>
+          <div id="desfileDia2" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 5: EXPEDIENTE -->
+    <section id="view-expediente" class="hidden">
+      <div class="glass-card rounded-3xl p-8 sm:p-12 max-w-2xl mx-auto text-center space-y-6">
+        <p>
+          <a href="https://globoplay.globo.com/mstv-1a-edicao-corumba/t/7N19CGpvzF/" target="_blank" rel="noopener noreferrer"
+            class="text-xl sm:text-2xl font-extrabold text-purple-900 hover:text-purple-700 underline decoration-amber-400 decoration-2 underline-offset-4">
+            TV Morena Corumbá
+          </a>
+        </p>
+
+        <div class="space-y-0.5">
+          <p class="text-xs font-bold uppercase tracking-widest text-zinc-500">produzido por</p>
+          <p class="text-lg sm:text-xl font-extrabold text-zinc-900">RAUÃ ARAÚJO</p>
+        </div>
+
+        <div class="space-y-0.5">
+          <p class="text-xs font-bold uppercase tracking-widest text-zinc-500">supervisão</p>
+          <p class="text-lg sm:text-xl font-extrabold text-zinc-900">MICHEL PENA</p>
+        </div>
+
+        <div class="space-y-0.5">
+          <p class="text-xs font-bold uppercase tracking-widest text-zinc-500">minutagem</p>
+          <p id="expedienteMinutagemValor" class="text-xl sm:text-2xl font-extrabold text-purple-900">00’00’’</p>
+          <p id="expedienteMinutagemDetalhe" class="text-xs text-zinc-500 pt-1">Soma das durações das pautas com status "Exibida" (0 pauta(s))</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="bg-white border-t border-zinc-200 py-4 px-4 text-center text-xs text-zinc-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2">
+        <img src="logo globeleza.svg" alt="Globeleza" class="h-4 w-auto object-contain opacity-80"
+          onerror="this.style.display='none';" />
+        <img src="Logotipo_da_TV_Morena.png" alt="TV Morena" class="h-4 w-auto object-contain opacity-80"
+          onerror="this.style.display='none';" />
+        <img src="logo ms1.png" alt="MS1" class="h-3.5 w-auto object-contain opacity-80"
+          onerror="this.style.display='none';" />
+      </div>
+      <span>TV Morena &amp; MS1 — Cobertura Carnaval Corumbá 2027 • Sincronizado com Google Sheets</span>
+    </div>
+  </footer>
+
+  <!-- MODAL: Nova / Editar Pauta -->
+  <div id="pautaModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="pautaModalTitle" class="text-lg font-extrabold text-zinc-900">Nova Pauta</h3>
+        <button type="button" onclick="closeModal('pautaModal')" class="text-zinc-400 hover:text-zinc-700 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <form id="pautaForm" onsubmit="savePauta(event)" class="space-y-3.5">
+        <input type="hidden" id="pautaId" />
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Retranca *</label>
+          <input id="pautaRetranca" required type="text" placeholder="Ex: ENSAIOS BATERIAS" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Assunto</label>
+          <textarea id="pautaAssunto" rows="2" placeholder="Descrição da pauta..." class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Data Gravação</label>
+            <input id="pautaGravacao" type="date" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Data Exibição</label>
+            <input id="pautaExibicao" type="date" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Duração (MM:SS)</label>
+            <input id="pautaDuracao" type="text" inputmode="numeric" maxlength="5" oninput="applyDuracaoMask(this)" placeholder="02:35" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm font-mono" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Status</label>
+          <select id="pautaStatus" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm">
+            <option value="Falta produzir">Falta produzir</option>
+            <option value="Em produção">Em produção</option>
+            <option value="Aguardando Exibição">Aguardando Exibição</option>
+            <option value="Exibida">Exibida</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1.5">Escolas Participantes</label>
+          <div id="pautaEscolasCheckboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200 max-h-44 overflow-y-auto"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('pautaModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-sm font-semibold text-zinc-700 cursor-pointer">Cancelar</button>
+          <button id="btnSavePauta" type="submit" class="px-4 py-2 rounded-xl bg-purple-900 hover:bg-purple-800 text-white text-sm font-bold cursor-pointer">Salvar na Planilha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Editar Dados da Escola -->
+  <div id="escolaModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="escolaModalTitle" class="text-lg font-extrabold text-zinc-900">Editar Escola</h3>
+        <button type="button" onclick="closeModal('escolaModal')" class="text-zinc-400 hover:text-zinc-700 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <form id="escolaForm" onsubmit="saveEscola(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Enredo 2027</label>
+          <input id="escolaEnredo" type="text" placeholder="Título do enredo" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Data de Lançamento do Enredo</label>
+          <input id="escolaLancamento" type="date" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Samba Enredo (Link do Áudio / YouTube)</label>
+          <input id="escolaSamba" type="text" placeholder="Ex: https://youtu.be/... ou youtu.be/..." class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Instagram</label>
+          <input id="escolaInstagram" type="text" placeholder="instagram.com/..." class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Endereço / Barracão / Quadra</label>
+          <input id="escolaEndereco" type="text" placeholder="Rua, número, bairro..." class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('escolaModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-sm font-semibold text-zinc-700 cursor-pointer">Cancelar</button>
+          <button id="btnSaveEscola" type="submit" class="px-4 py-2 rounded-xl bg-purple-900 hover:bg-purple-800 text-white text-sm font-bold cursor-pointer">Salvar na Planilha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Adicionar / Editar Cargo / Integrante -->
+  <div id="integranteModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="integranteModalTitle" class="text-lg font-extrabold text-zinc-900">Cargo / Integrante</h3>
+        <button type="button" onclick="closeModal('integranteModal')" class="text-zinc-400 hover:text-zinc-700 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <form id="integranteForm" onsubmit="saveIntegrante(event)" class="space-y-3.5">
+        <input type="hidden" id="integranteId" />
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Cargo ou Função *</label>
+          <input id="integranteCargo" required list="cargosSugeridos" placeholder="Ex: Presidente, Rainha de Bateria, Bateria" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+          <datalist id="cargosSugeridos">
+            <option value="Presidente"></option>
+            <option value="Presidenta"></option>
+            <option value="Carnavalesco"></option>
+            <option value="Carnavalesca"></option>
+            <option value="Rainha de Bateria"></option>
+            <option value="Madrinha de Bateria"></option>
+            <option value="Bateria"></option>
+            <option value="Mestre de Bateria"></option>
+            <option value="Mestre Sala"></option>
+            <option value="Porta-bandeira"></option>
+            <option value="Intérprete"></option>
+            <option value="Compositor"></option>
+          </datalist>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">Nome / Destaque</label>
+          <input id="integranteNome" type="text" placeholder="Nome completo ou destaque" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('integranteModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-sm font-semibold text-zinc-700 cursor-pointer">Cancelar</button>
+          <button id="btnSaveIntegrante" type="submit" class="px-4 py-2 rounded-xl bg-purple-900 hover:bg-purple-800 text-white text-sm font-bold cursor-pointer">Salvar na Planilha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Configuração URL Google Apps Script -->
+  <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-zinc-900">Conexão com Google Sheets</h3>
+        <button type="button" onclick="closeModal('configModal')" class="text-zinc-400 hover:text-zinc-700 text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-zinc-600">
+        Cole abaixo a URL do App da Web gerada no <strong>Google Apps Script</strong> da planilha.
+      </p>
+      <form onsubmit="saveConfig(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold uppercase text-zinc-600 mb-1">URL do Google Apps Script (/exec)</label>
+          <input id="cfgUrl" type="url" required placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('configModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-sm font-semibold text-zinc-700 cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-purple-900 hover:bg-purple-800 text-white text-sm font-bold cursor-pointer">Salvar e Sincronizar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirmação de Exclusão (substitui confirm()) -->
+  <div id="confirmDeleteModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-extrabold text-zinc-900">Confirmar Exclusão</h3>
+      <p id="confirmDeleteMessage" class="text-sm text-zinc-600">Tem certeza que deseja excluir este item?</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('confirmDeleteModal')" class="px-4 py-2 rounded-xl border border-zinc-300 text-sm font-semibold text-zinc-700 cursor-pointer">Cancelar</button>
+        <button id="btnConfirmDeleteAction" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold cursor-pointer">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Cole aqui a URL gerada ao implantar o Apps Script (termina em /exec)
+    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyM49TctAqLfvQlUiUZU5xL9qVIHwYzGqPPyT7xN6vg6in5Iek7xtgxDg1t6PVaMcb4oA/exec';
+    const STORAGE_CFG_KEY = 'tvm_carnaval_2027_gs_url_v1';
+    const STORAGE_CACHE_KEY = 'tvm_carnaval_2027_gs_cache_v1';
+
+    const SEED_ESCOLAS = [
+      { id: 'esc-1', nome: 'Marquês de Sapucaí', instagram: '', endereco: 'R. Marechal Deodoro, 168, Dom Bosco', enredo: '', data_lancamento_enredo: '', samba_enredo: '', dia_desfile: '2027-02-07', ordem_desfile: 1 },
+      { id: 'esc-2', nome: 'A Pesada', instagram: 'instagram.com/apesadaoficial/', endereco: 'Ladeira Cunha e Cruz, 122, Centro', enredo: '', data_lancamento_enredo: '', samba_enredo: '', dia_desfile: '2027-02-07', ordem_desfile: 2 },
+      { id: 'esc-3', nome: 'Caprichosos de Corumbá', instagram: 'instagram.com/caprichososdecorumbaoficial/', endereco: '', enredo: '', data_lancamento_enredo: '', samba_enredo: '', dia_desfile: '2027-02-07', ordem_desfile: 3 },
+      { id: 'esc-4', nome: 'Unidos da Major Gama', instagram: 'www.instagram.com/majorgamaoficial/', endereco: 'R. Duque de Caxias - Kabeção Lanches', enredo: '', data_lancamento_enredo: '', samba_enredo: 'https://youtu.be/bxKsFt7xMjI', dia_desfile: '2027-02-07', ordem_desfile: 4 },
+      { id: 'esc-5', nome: 'Império do Morro', instagram: 'instagram.com/imperiodomorrooficial/', endereco: 'R. Frei Mariano, 1335, Centro', enredo: '', data_lancamento_enredo: '', samba_enredo: '', dia_desfile: '2027-02-07', ordem_desfile: 5 },
+      { id: 'esc-6', nome: 'Imperatriz Corumbaense', instagram: 'instagram.com/imperatriz.corumbaense/', endereco: 'Rua República do Paraguai, 2, Aeroporto', enredo: '', data_lancamento_enredo: '', samba_enredo: '', dia_desfile: '2027-02-08', ordem_desfile: 1 },
+      { id: 'esc-7', nome: 'Acadêmicos do Pantanal', instagram: 'www.instagram.com/academicosdopantanal/', endereco: 'Av. Joaquim Venceslau de Barros, 1100, Aeroporto', enredo: '', data_lancamento_enredo: '', samba_enredo: '', dia_desfile: '2027-02-08', ordem_desfile: 2 },
+      { id: 'esc-8', nome: 'Unidos da Vila Mamona', instagram: 'instagram.com/vilamamonaoficial/', endereco: 'Av. Rio Branco, Universitário', enredo: '', data_lancamento_enredo: '', samba_enredo: '', dia_desfile: '2027-02-08', ordem_desfile: 3 },
+      { id: 'esc-9', nome: 'Estação Primeira do Pantanal', instagram: '', endereco: '', enredo: '', data_lancamento_enredo: '', samba_enredo: '', dia_desfile: '2027-02-08', ordem_desfile: 4 },
+      { id: 'esc-10', nome: 'Mocidade da Nova Corumbá', instagram: 'instagram.com/mocidadedanova/', endereco: 'R. Marechal Floriano, 3362, Nova Corumbá', enredo: '', data_lancamento_enredo: '', samba_enredo: '', dia_desfile: '2027-02-08', ordem_desfile: 5 }
+    ];
+
+    const SEED_INTEGRANTES = [
+      { id: 'int-1', escola_id: 'esc-7', cargo: 'Presidente', nome: 'Fernando Costa' },
+      { id: 'int-2', escola_id: 'esc-7', cargo: 'Carnavalesca', nome: 'Jackelyny Pazzolyny' },
+      { id: 'int-3', escola_id: 'esc-7', cargo: 'Rainha de Bateria', nome: 'Leticia Rorras' },
+      { id: 'int-4', escola_id: 'esc-7', cargo: 'Mestre de Bateria', nome: 'Vinícius' },
+      { id: 'int-5', escola_id: 'esc-7', cargo: 'Mestre Sala', nome: 'Salgadinho' },
+      { id: 'int-6', escola_id: 'esc-7', cargo: 'Porta-bandeira', nome: 'Eduarda' },
+      { id: 'int-7', escola_id: 'esc-2', cargo: 'Presidente', nome: 'Ney Gugu' },
+      { id: 'int-8', escola_id: 'esc-2', cargo: 'Carnavalesco', nome: 'Liliane Mendes' },
+      { id: 'int-9', escola_id: 'esc-2', cargo: 'Rainha de Bateria', nome: 'Isaura Colombo' },
+      { id: 'int-10', escola_id: 'esc-2', cargo: 'Mestre de Bateria', nome: 'Diego Rojas' },
+      { id: 'int-11', escola_id: 'esc-2', cargo: 'Bateria', nome: 'Barcelona' },
+      { id: 'int-12', escola_id: 'esc-3', cargo: 'Presidente', nome: 'Robeson Braz (Robinho)' },
+      { id: 'int-13', escola_id: 'esc-3', cargo: 'Carnavalesco', nome: 'Jonilson Magalhães' },
+      { id: 'int-14', escola_id: 'esc-3', cargo: 'Rainha de Bateria', nome: 'Elenina Paula' },
+      { id: 'int-15', escola_id: 'esc-3', cargo: 'Madrinha de Bateria', nome: 'Elenina Paula' },
+      { id: 'int-16', escola_id: 'esc-3', cargo: 'Mestre de Bateria', nome: 'Robson Garcia Jr (Magrinho)' },
+      { id: 'int-17', escola_id: 'esc-3', cargo: 'Bateria', nome: 'Garra Show' },
+      { id: 'int-18', escola_id: 'esc-3', cargo: 'Mestre Sala', nome: 'Wellinton Provenzano' },
+      { id: 'int-19', escola_id: 'esc-3', cargo: 'Porta-bandeira', nome: 'Fran Ramalho' },
+      { id: 'int-20', escola_id: 'esc-9', cargo: 'Presidente', nome: 'Walbe Pierre' },
+      { id: 'int-21', escola_id: 'esc-9', cargo: 'Carnavalesco', nome: 'Marcos Rorras' },
+      { id: 'int-22', escola_id: 'esc-9', cargo: 'Rainha de Bateria', nome: 'Larissa Shanader' },
+      { id: 'int-23', escola_id: 'esc-9', cargo: 'Mestre de Bateria', nome: 'Deva' },
+      { id: 'int-24', escola_id: 'esc-9', cargo: 'Bateria', nome: 'Furiosa da Baixada' },
+      { id: 'int-25', escola_id: 'esc-9', cargo: 'Mestre Sala', nome: 'Flávio Luiz' },
+      { id: 'int-26', escola_id: 'esc-9', cargo: 'Porta-bandeira', nome: 'Diana Garcia' },
+      { id: 'int-27', escola_id: 'esc-6', cargo: 'Presidenta', nome: 'Viktoria Medina' },
+      { id: 'int-28', escola_id: 'esc-6', cargo: 'Carnavalesco', nome: 'Rhayllana Silva' },
+      { id: 'int-29', escola_id: 'esc-6', cargo: 'Rainha de Bateria', nome: 'Júlia Saff' },
+      { id: 'int-30', escola_id: 'esc-6', cargo: 'Madrinha de Bateria', nome: 'Thaynara Barbosa' },
+      { id: 'int-31', escola_id: 'esc-6', cargo: 'Mestre de Bateria', nome: 'José' },
+      { id: 'int-32', escola_id: 'esc-6', cargo: 'Bateria', nome: 'Oliveira Somos Nós' },
+      { id: 'int-33', escola_id: 'esc-6', cargo: 'Mestre Sala', nome: 'Ytalo' },
+      { id: 'int-34', escola_id: 'esc-6', cargo: 'Porta-bandeira', nome: 'Carla Uchôa' },
+      { id: 'int-35', escola_id: 'esc-5', cargo: 'Presidente', nome: 'Robson Lacerda (Xuxa)' },
+      { id: 'int-36', escola_id: 'esc-5', cargo: 'Carnavalesco', nome: 'Manoelzinho' },
+      { id: 'int-37', escola_id: 'esc-5', cargo: 'Rainha de Bateria', nome: 'Raiane Oliveira' },
+      { id: 'int-38', escola_id: 'esc-5', cargo: 'Mestre de Bateria', nome: 'João Victor' },
+      { id: 'int-39', escola_id: 'esc-5', cargo: 'Bateria', nome: 'Pulso Forte' },
+      { id: 'int-40', escola_id: 'esc-5', cargo: 'Mestre Sala', nome: 'Edelton Amorim' },
+      { id: 'int-41', escola_id: 'esc-5', cargo: 'Porta-bandeira', nome: 'Vallessa Rocha' },
+      { id: 'int-42', escola_id: 'esc-4', cargo: 'Carnavalesca', nome: 'Silvania Santos' },
+      { id: 'int-43', escola_id: 'esc-4', cargo: 'Rainha de Bateria', nome: 'Arianna' },
+      { id: 'int-44', escola_id: 'esc-4', cargo: 'Mestre de Bateria', nome: 'Igor Medeiros' },
+      { id: 'int-45', escola_id: 'esc-4', cargo: 'Bateria', nome: 'Furacão' },
+      { id: 'int-46', escola_id: 'esc-4', cargo: 'Intérprete', nome: 'Leonardo Bessa' },
+      { id: 'int-47', escola_id: 'esc-4', cargo: 'Compositor', nome: 'Leonardo Bessa, Dudu Botelho, Franco Cava' },
+      { id: 'int-48', escola_id: 'esc-1', cargo: 'Presidente', nome: 'Odeti Blinker' },
+      { id: 'int-49', escola_id: 'esc-1', cargo: 'Carnavalesca', nome: 'Kiro Panovitch' },
+      { id: 'int-50', escola_id: 'esc-1', cargo: 'Rainha de Bateria', nome: 'Jogiane Rondon' },
+      { id: 'int-51', escola_id: 'esc-1', cargo: 'Mestre de Bateria', nome: 'Mário Luciano Jr' },
+      { id: 'int-52', escola_id: 'esc-1', cargo: 'Bateria', nome: 'Jogiane Rondon' },
+      { id: 'int-53', escola_id: 'esc-1', cargo: 'Mestre Sala', nome: 'Breno Vitor' },
+      { id: 'int-54', escola_id: 'esc-1', cargo: 'Porta-bandeira', nome: 'Lorrainny da Silva' },
+      { id: 'int-55', escola_id: 'esc-10', cargo: 'Presidente', nome: 'Joilço Rondon' },
+      { id: 'int-56', escola_id: 'esc-10', cargo: 'Carnavalesco', nome: 'Val Araújo' },
+      { id: 'int-57', escola_id: 'esc-10', cargo: 'Rainha de Bateria', nome: 'Carol Castelo' },
+      { id: 'int-58', escola_id: 'esc-10', cargo: 'Mestre de Bateria', nome: 'Marcigley' },
+      { id: 'int-59', escola_id: 'esc-10', cargo: 'Bateria', nome: 'Explosão da Zona Sul' },
+      { id: 'int-60', escola_id: 'esc-10', cargo: 'Mestre Sala', nome: 'Victor Hugo' },
+      { id: 'int-61', escola_id: 'esc-8', cargo: 'Presidente', nome: 'Ewerson Sanches (Tetão)' },
+      { id: 'int-62', escola_id: 'esc-8', cargo: 'Carnavalesco', nome: 'Edilson de Oliveira' },
+      { id: 'int-63', escola_id: 'esc-8', cargo: 'Rainha de Bateria', nome: 'Daiane Lara' },
+      { id: 'int-64', escola_id: 'esc-8', cargo: 'Madrinha de Bateria', nome: 'Cintia Andrade' },
+      { id: 'int-65', escola_id: 'esc-8', cargo: 'Mestre de Bateria', nome: 'Deva' },
+      { id: 'int-66', escola_id: 'esc-8', cargo: 'Bateria', nome: 'Furiosa da Baixada' }
+    ];
+
+    const SEED_PAUTAS = [
+      { id: 'p-1', retranca: 'PREPARATIVOS ESCOLAS CARNAVAL', assunto: 'Mostrar as decorações e adereços sendo montados', data_gravacao: '2026-10-28', data_exibicao: '2026-12-02', status: 'Aguardando Exibição', duracao: '02:15' },
+      { id: 'p-2', retranca: 'ENSAIOS BATERIAS', assunto: 'Ensaios das baterias; quem começou há pouco x quem já está há anos', data_gravacao: '2026-12-01', data_exibicao: '', status: 'Em produção', duracao: '01:50' },
+      { id: 'p-3', retranca: 'MESTRES BATERIAS', assunto: 'Curiosidades dos mestres de bateria; significados dos sinais', data_gravacao: '', data_exibicao: '', status: 'Falta produzir', duracao: '' },
+      { id: 'p-4', retranca: 'SAMBA MUSAS', assunto: 'Como sambar; o que faz uma musa; há musos?', data_gravacao: '', data_exibicao: '', status: 'Falta produzir', duracao: '' },
+      { id: 'p-5', retranca: 'COMISSAO DESFILE CARNAVAL', assunto: '', data_gravacao: '', data_exibicao: '', status: 'Falta produzir', duracao: '' },
+      { id: 'p-6', retranca: 'PORTA BANDEIRA CARNAVAL', assunto: '', data_gravacao: '', data_exibicao: '', status: 'Falta produzir', duracao: '' }
+    ];
+
+    const SEED_PARTICIPACOES = [
+      { pauta_id: 'p-1', escola_id: 'esc-2', participa: true },
+      { pauta_id: 'p-1', escola_id: 'esc-9', participa: true },
+      { pauta_id: 'p-1', escola_id: 'esc-10', participa: true }
+    ];
+
+    const CALENDARIO_EXIBICAO_SEMANAS = [
+      {
+        titulo: 'Semana 1 — 25/01 a 29/01/2027',
+        dias: [
+          { dia: 'seg', data: '25/01', escola: 'Marquês de Sapucaí' },
+          { dia: 'ter', data: '26/01', escola: 'A Pesada' },
+          { dia: 'qua', data: '27/01', escola: 'Caprichosos' },
+          { dia: 'qui', data: '28/01', escola: 'Major Gama' },
+          { dia: 'sex', data: '29/01', escola: 'Império do Morro' }
+        ]
+      },
+      {
+        titulo: 'Semana 2 — 01/02 a 05/02/2027',
+        dias: [
+          { dia: 'seg', data: '01/02', escola: 'Imperatriz' },
+          { dia: 'ter', data: '02/02', escola: 'Acadêmicos' },
+          { dia: 'qua', data: '03/02', escola: 'Vila Mamona' },
+          { dia: 'qui', data: '04/02', escola: 'Estação Primeira' },
+          { dia: 'sex', data: '05/02', escola: 'Mocidade da Nova Corumbá' }
+        ]
+      }
+    ];
+
+    // Ordem exigida para cargos na ficha da escola
+    const CARGO_PRIORITY = [
+      'presidente',
+      'presidenta',
+      'carnavalesco',
+      'carnavalesca',
+      'rainha de bateria',
+      'madrinha de bateria',
+      'bateria',
+      'mestre de bateria',
+      'mestre sala',
+      'mestre-sala',
+      'porta-bandeira',
+      'porta bandeira',
+      'intérprete',
+      'interprete',
+      'compositor'
+    ];
+
+    // Ordem exigida para status em Pautas
+    const STATUS_PRIORITY = {
+      'Aguardando Exibição': 1,
+      'Em produção': 2,
+      'Falta produzir': 3,
+      'Exibida': 4
+    };
+
+    let state = {
+      activeTab: 'inicio',
+      escolas: [],
+      integrantes: [],
+      pautas: [],
+      participacoes: [],
+      selectedEscolaId: 'esc-2',
+      online: false,
+      pendingDeleteCallback: null
+    };
+
+    // Abrevia os nomes das escolas solicitados mantendo os demais intactos
+    function formatEscolaNome(nome) {
+      if (!nome) return '';
+      const raw = String(nome).trim();
+      const map = {
+        'imperatriz corumbaense': 'Imperatriz',
+        'imperatriz': 'Imperatriz',
+        'acadêmicos do pantanal': 'Acadêmicos',
+        'academicos do pantanal': 'Acadêmicos',
+        'acadêmicos': 'Acadêmicos',
+        'caprichosos de corumbá': 'Caprichosos',
+        'caprichosos de corumba': 'Caprichosos',
+        'caprichosos': 'Caprichosos',
+        'unidos da vila mamona': 'Vila Mamona',
+        'vila mamona': 'Vila Mamona',
+        'unidos da major gama': 'Major Gama',
+        'major gama': 'Major Gama',
+        'estação primeira do pantanal': 'Estação Primeira',
+        'estacao primeira do pantanal': 'Estação Primeira',
+        'estação primeira': 'Estação Primeira'
+      };
+      return map[raw.toLowerCase()] || raw;
+    }
+
+    function normalizeUrl(raw) {
+      if (!raw) return '';
+      const str = String(raw).trim();
+      if (!str) return '';
+      if (/^https?:\/\//i.test(str)) return str;
+      return 'https://' + str;
+    }
+
+    function applyDuracaoMask(input) {
+      const digits = input.value.replace(/\D/g, '').slice(0, 4);
+      if (digits.length <= 2) {
+        input.value = digits;
+      } else {
+        input.value = digits.slice(0, 2) + ':' + digits.slice(2);
+      }
+    }
+
+    function parseDuracaoToSeconds(duracaoStr) {
+      if (!duracaoStr) return 0;
+      const clean = String(duracaoStr).trim();
+      const match = clean.match(/^(\d{1,3})[:'’](\d{1,2})['’"]*$/);
+      if (match) {
+        const mins = parseInt(match[1], 10) || 0;
+        const secs = parseInt(match[2], 10) || 0;
+        return mins * 60 + secs;
+      }
+      const onlyDigits = clean.replace(/\D/g, '');
+      if (onlyDigits.length >= 3) {
+        const mins = parseInt(onlyDigits.slice(0, -2), 10) || 0;
+        const secs = parseInt(onlyDigits.slice(-2), 10) || 0;
+        return mins * 60 + secs;
+      }
+      return 0;
+    }
+
+    function formatSecondsToMinutagem(totalSeconds) {
+      const safe = Math.max(0, Number(totalSeconds) || 0);
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      const mm = String(mins).padStart(2, '0');
+      const ss = String(secs).padStart(2, '0');
+      return `${mm}’${ss}’’`;
+    }
+
+    function renderCountdown() {
+      const target = new Date(2027, 1, 7, 0, 0, 0);
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffMs = target.getTime() - todayStart.getTime();
+      const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+      const diasEl = document.getElementById('diasParaDesfile');
+      const labelEl = document.getElementById('labelDiasDesfile');
+      const dropEl = document.getElementById('dropdownCountdown');
+
+      if (days > 1) {
+        if (diasEl) diasEl.textContent = String(days);
+        if (labelEl) labelEl.textContent = 'dias para o 1º desfile';
+        if (dropEl) dropEl.textContent = `Faltam ${days} dias para o 1º desfile`;
+      } else if (days === 1) {
+        if (diasEl) diasEl.textContent = '1';
+        if (labelEl) labelEl.textContent = 'dia para o 1º desfile';
+        if (dropEl) dropEl.textContent = 'Falta 1 dia para o 1º desfile';
+      } else if (days === 0) {
+        if (diasEl) diasEl.textContent = '0';
+        if (labelEl) labelEl.textContent = 'É hoje o 1º desfile!';
+        if (dropEl) dropEl.textContent = 'É hoje o 1º desfile!';
+      } else {
+        if (diasEl) diasEl.textContent = '0';
+        if (labelEl) labelEl.textContent = 'Desfiles iniciados';
+        if (dropEl) dropEl.textContent = 'Desfiles iniciados';
+      }
+    }
+
+    // Cabeçalho completo apenas na aba Início; encolhido fixo nas abas secundárias
+    function applyHeaderState() {
+      const isInicio = state.activeTab === 'inicio';
+      const compact = !isInicio;
+
+      const menuBtn = document.getElementById('headerMenuBtn');
+      const metaBadges = document.getElementById('headerMetaBadges');
+      const rightControls = document.getElementById('headerRightControls');
+      const tabsBar = document.getElementById('headerTabsBar');
+      const topContainer = document.getElementById('headerTopContainer');
+      const headerTitle = document.getElementById('headerTitle');
+
+      if (!menuBtn || !metaBadges || !rightControls || !tabsBar || !topContainer || !headerTitle) return;
+
+      menuBtn.classList.toggle('hidden', isInicio);
+      metaBadges.classList.toggle('hidden', compact);
+      rightControls.classList.toggle('hidden', compact);
+      tabsBar.classList.toggle('hidden', compact);
+
+      if (compact) {
+        topContainer.classList.remove('py-3', 'sm:py-4');
+        topContainer.classList.add('py-2');
+        headerTitle.classList.remove('sm:text-xl');
+        headerTitle.classList.add('text-xs', 'sm:text-base');
+      } else {
+        topContainer.classList.add('py-3', 'sm:py-4');
+        topContainer.classList.remove('py-2');
+        headerTitle.classList.add('sm:text-xl');
+        headerTitle.classList.remove('text-xs', 'sm:text-base');
+      }
+    }
+
+    function toggleQuickMenu() {
+      const drop = document.getElementById('quickMenuDropdown');
+      if (drop) drop.classList.toggle('hidden');
+    }
+
+    function closeQuickMenu() {
+      const drop = document.getElementById('quickMenuDropdown');
+      if (drop) drop.classList.add('hidden');
+    }
+
+    function showFeedback(message, type = 'info') {
+      const banner = document.getElementById('feedbackBanner');
+      const box = document.getElementById('feedbackBannerBox');
+      const text = document.getElementById('feedbackBannerText');
+      if (!banner || !box || !text) return;
+
+      text.textContent = message;
+      box.className = 'rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 border ' + (
+        type === 'error'
+          ? 'bg-red-50 text-red-900 border-red-200'
+          : type === 'success'
+          ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+          : 'bg-purple-50 text-purple-950 border-purple-200'
+      );
+      banner.classList.remove('hidden');
+    }
+
+    function hideFeedback() {
+      const banner = document.getElementById('feedbackBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function getScriptUrl() {
+      const saved = localStorage.getItem(STORAGE_CFG_KEY);
+      if (saved && saved.startsWith('https://')) return saved.trim();
+      if (DEFAULT_APPS_SCRIPT_URL && DEFAULT_APPS_SCRIPT_URL.startsWith('https://')) {
+        return DEFAULT_APPS_SCRIPT_URL.trim();
+      }
+      return '';
+    }
+
+    function setBadge(online, text) {
+      const badge = document.getElementById('connectionBadge');
+      const dropBadge = document.getElementById('dropdownConnBadge');
+      const cls = online
+        ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900'
+        : 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900';
+
+      if (badge) {
+        badge.textContent = text;
+        badge.className = cls;
+      }
+      if (dropBadge) {
+        dropBadge.textContent = text;
+        dropBadge.className = cls;
+      }
+    }
+
+    function loadCacheOrSeed() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.escolas) && parsed.escolas.length > 0) {
+            state.escolas = parsed.escolas;
+            state.integrantes = parsed.integrantes || [];
+            state.pautas = (parsed.pautas || []).map(p => ({
+              ...p,
+              duracao: p.duracao || ''
+            }));
+            state.participacoes = parsed.participacoes || [];
+            return;
+          }
+        }
+      } catch (_) {}
+      state.escolas = structuredClone(SEED_ESCOLAS);
+      state.integrantes = structuredClone(SEED_INTEGRANTES);
+      state.pautas = structuredClone(SEED_PAUTAS);
+      state.participacoes = structuredClone(SEED_PARTICIPACOES);
+    }
+
+    function saveCache() {
+      try {
+        localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify({
+          escolas: state.escolas,
+          integrantes: state.integrantes,
+          pautas: state.pautas,
+          participacoes: state.participacoes
+        }));
+      } catch (_) {}
+    }
+
+    async function refreshAllData(silent = false) {
+      const scriptUrl = getScriptUrl();
+      if (!scriptUrl) {
+        loadCacheOrSeed();
+        state.online = false;
+        setBadge(false, 'Aguardando URL do Apps Script');
+        document.getElementById('statusBanner').classList.remove('hidden');
+        document.getElementById('statusBannerText').textContent =
+          'Cole a URL do Google Apps Script em "Configurar Planilha" (ou direto no index.html) para sincronizar em todos os dispositivos.';
+        renderAll();
+        return;
+      }
+
+      if (!silent) setBadge(false, 'Sincronizando com Google Sheets...');
+
+      try {
+        const res = await fetch(`${scriptUrl}?action=getAll&t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Erro ao ler planilha');
+
+        state.escolas = (data.escolas || []).sort((a, b) => Number(a.ordem_desfile || 99) - Number(b.ordem_desfile || 99));
+        state.integrantes = data.integrantes || [];
+        state.pautas = (data.pautas || []).map(p => ({
+          ...p,
+          duracao: p.duracao || ''
+        }));
+        state.participacoes = (data.participacoes || []).map(pt => ({
+          pauta_id: String(pt.pauta_id),
+          escola_id: String(pt.escola_id),
+          participa: String(pt.participa).toUpperCase() === 'TRUE' || pt.participa === true
+        }));
+
+        state.online = true;
+        saveCache();
+        document.getElementById('statusBanner').classList.add('hidden');
+        setBadge(true, 'Online • Google Sheets');
+      } catch (err) {
+        console.warn('Falha ao ler Google Sheets:', err);
+        loadCacheOrSeed();
+        state.online = false;
+        setBadge(false, 'Offline / Falha na Sincronização');
+        document.getElementById('statusBanner').classList.remove('hidden');
+        document.getElementById('statusBannerText').textContent =
+          'Não foi possível sincronizar agora. Verifique a URL do Apps Script (implantado como "Qualquer pessoa").';
+      }
+
+      if (!state.escolas.some(e => e.id === state.selectedEscolaId) && state.escolas.length > 0) {
+        state.selectedEscolaId = state.escolas[0].id;
+      }
+      renderAll();
+    }
+
+    async function postToSheets(bodyObj) {
+      const scriptUrl = getScriptUrl();
+      if (!scriptUrl) {
+        showFeedback('Configure primeiro a URL do Google Apps Script para salvar na planilha.', 'error');
+        openConfigModal();
+        return false;
+      }
+
+      setBadge(false, 'Salvando na planilha...');
+      try {
+        const res = await fetch(scriptUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(bodyObj)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Erro ao salvar');
+        await refreshAllData(true);
+        showFeedback('Alterações salvas e sincronizadas com o Google Sheets.', 'success');
+        return true;
+      } catch (err) {
+        console.error(err);
+        setBadge(false, 'Erro ao salvar na planilha');
+        showFeedback('Não foi possível salvar no Google Sheets. Verifique se o Apps Script foi implantado com acesso para "Qualquer pessoa".', 'error');
+        return false;
+      }
+    }
+
+    function formatDateBr(iso) {
+      if (!iso) return 'A definir';
+      const parts = String(iso).slice(0, 10).split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function statusBadgeClass(status) {
+      switch (status) {
+        case 'Em produção': return 'bg-blue-100 text-blue-900';
+        case 'Aguardando Exibição': return 'bg-amber-100 text-amber-900';
+        case 'Exibida': return 'bg-emerald-100 text-emerald-900';
+        default: return 'bg-zinc-200 text-zinc-800';
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      closeQuickMenu();
+
+      const tabs = ['inicio', 'pautas', 'escolas', 'enredos', 'desfiles', 'expediente'];
+      tabs.forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        if (view) view.classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        if (btn) {
+          btn.className = (t === tab ? 'tab-active' : 'tab-inactive') + ' px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer';
+        }
+      });
+
+      applyHeaderState();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function renderAll() {
+      renderCountdown();
+      applyHeaderState();
+
+      document.getElementById('kpiTotalPautas').textContent = state.pautas.length;
+      const ativas = state.pautas.filter(p => p.status === 'Em produção' || p.status === 'Aguardando Exibição').length;
+      document.getElementById('kpiAtivasPautas').textContent = ativas;
+      document.getElementById('kpiEscolas').textContent = state.escolas.length;
+
+      renderInicioShortcuts();
+      renderPautaCounters();
+      populateEscolaFilterSelect();
+      renderPautas();
+      renderParticipacoesResumo();
+      renderEscolasGrid();
+      renderEscolaDetail();
+      renderEnredosAndExibicao();
+      renderDesfiles();
+      renderExpediente();
+    }
+
+    function renderInicioShortcuts() {
+      const container = document.getElementById('inicioEscolasShortcuts');
+      if (!container) return;
+      container.innerHTML = state.escolas.map(e => `
+        <button type="button" onclick="selectEscola('${e.id}'); switchTab('escolas');"
+          class="px-3.5 py-2.5 rounded-xl bg-zinc-50 hover:bg-purple-50 border border-zinc-200 hover:border-purple-300 text-xs sm:text-sm font-bold text-zinc-800 hover:text-purple-950 text-left transition cursor-pointer truncate">
+          ${formatEscolaNome(e.nome)}
+        </button>
+      `).join('');
+    }
+
+    function renderPautaCounters() {
+      const total = state.pautas.length;
+      const producao = state.pautas.filter(p => p.status === 'Em produção').length;
+      const falta = state.pautas.filter(p => !p.status || p.status === 'Falta produzir').length;
+      const aguardando = state.pautas.filter(p => p.status === 'Aguardando Exibição').length;
+      const exibidas = state.pautas.filter(p => p.status === 'Exibida').length;
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(val);
+      };
+
+      setText('pautaCountTotal', total);
+      setText('pautaCountProducao', producao);
+      setText('pautaCountFalta', falta);
+      setText('pautaCountAguardando', aguardando);
+      setText('pautaCountExibidas', exibidas);
+    }
+
+    function getEscolasDaPauta(pautaId) {
+      const ids = state.participacoes
+        .filter(pt => pt.pauta_id === pautaId && pt.participa)
+        .map(pt => pt.escola_id);
+      return state.escolas.filter(e => ids.includes(e.id));
+    }
+
+    function populateEscolaFilterSelect() {
+      const sel = document.getElementById('filterEscola');
+      if (!sel) return;
+      const currentVal = sel.value || 'ALL';
+      sel.innerHTML = '<option value="ALL">Todas as escolas</option>' + state.escolas.map(e =>
+        `<option value="${e.id}">${formatEscolaNome(e.nome)}</option>`
+      ).join('');
+      if (Array.from(sel.options).some(o => o.value === currentVal)) {
+        sel.value = currentVal;
+      } else {
+        sel.value = 'ALL';
+      }
+    }
+
+    function getDateSortValue(isoStr) {
+      if (!isoStr) return -Infinity;
+      const clean = String(isoStr).slice(0, 10);
+      const ts = Date.parse(clean);
+      return Number.isNaN(ts) ? -Infinity : ts;
+    }
+
+    // Ordenação: 1) Status (Aguardando Exibição > Em produção > Falta produzir > Exibida)
+    //             2) Data de Gravação mais recente primeiro
+    function sortPautas(list) {
+      return [...list].sort((a, b) => {
+        const pA = STATUS_PRIORITY[a.status || 'Falta produzir'] || 99;
+        const pB = STATUS_PRIORITY[b.status || 'Falta produzir'] || 99;
+        if (pA !== pB) return pA - pB;
+
+        const dA = getDateSortValue(a.data_gravacao);
+        const dB = getDateSortValue(b.data_gravacao);
+        if (dA !== dB) return dB - dA;
+
+        return String(a.id).localeCompare(String(b.id));
+      });
+    }
+
+    function renderPautas() {
+      const filter = document.getElementById('filterStatus').value;
+      const escolaFilter = document.getElementById('filterEscola') ? document.getElementById('filterEscola').value : 'ALL';
+      const container = document.getElementById('pautasList');
+
+      const filtered = state.pautas.filter(p => {
+        const statusAtual = p.status || 'Falta produzir';
+        const matchStatus = filter === 'ALL' || statusAtual === filter;
+        if (!matchStatus) return false;
+        if (escolaFilter === 'ALL') return true;
+        const escolasIds = getEscolasDaPauta(p.id).map(e => e.id);
+        return escolasIds.includes(escolaFilter);
+      });
+
+      const ordered = sortPautas(filtered);
+
+      if (ordered.length === 0) {
+        container.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-sm text-zinc-500">Nenhuma pauta encontrada para este filtro.</div>`;
+        return;
+      }
+
+      container.innerHTML = ordered.map(p => {
+        const escolasPart = getEscolasDaPauta(p.id);
+        const chips = escolasPart.length > 0
+          ? escolasPart.map(e => `<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-purple-50 text-purple-900 border border-purple-200">${formatEscolaNome(e.nome)}</span>`).join('')
+          : `<span class="text-xs text-zinc-400 italic">Nenhuma escola vinculada</span>`;
+
+        const duracaoLabel = p.duracao ? p.duracao : 'A definir';
+
+        return `
+          <div class="glass-card rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-extrabold text-zinc-900">${p.retranca}</h3>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${statusBadgeClass(p.status)}">${p.status || 'Falta produzir'}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700">${escolasPart.length} escola(s)</span>
+              </div>
+              <p class="text-sm text-zinc-600">${p.assunto || '<span class="italic text-zinc-400">Sem assunto definido</span>'}</p>
+              <div class="flex flex-wrap gap-4 text-xs text-zinc-500 pt-0.5">
+                <span><strong>Gravação:</strong> ${formatDateBr(p.data_gravacao)}</span>
+                <span><strong>Exibição:</strong> ${formatDateBr(p.data_exibicao)}</span>
+                <span><strong>Duração:</strong> ${duracaoLabel}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-1.5">${chips}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="openPautaModal('${p.id}')" class="px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold cursor-pointer">
+                Editar
+              </button>
+              <button type="button" onclick="deletePauta('${p.id}')" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold cursor-pointer">
+                Excluir
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderParticipacoesResumo() {
+      const container = document.getElementById('participacoesResumoGrid');
+      if (!container) return;
+
+      const sortedEscolas = [...state.escolas].sort((a, b) =>
+        formatEscolaNome(a.nome).localeCompare(formatEscolaNome(b.nome), 'pt-BR')
+      );
+
+      container.innerHTML = sortedEscolas.map(esc => {
+        const count = state.participacoes.filter(pt => pt.escola_id === esc.id && pt.participa).length;
+        const active = esc.id === state.selectedEscolaId;
+        return `
+          <button type="button" onclick="selectEscola('${esc.id}')"
+            class="rounded-xl overflow-hidden border transition cursor-pointer flex flex-col text-center ${active ? 'border-purple-900 ring-2 ring-purple-300' : 'border-pink-200 hover:border-pink-400'}">
+            <div class="bg-gradient-to-b from-pink-600 to-fuchsia-800 text-white px-2 py-2 flex-1 flex items-center justify-center">
+              <span class="text-[11px] font-extrabold leading-tight">${formatEscolaNome(esc.nome)}</span>
+            </div>
+            <div class="bg-pink-50 text-fuchsia-950 px-2 py-1.5 font-extrabold text-sm border-t border-pink-200">
+              ${count}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectEscola(id) {
+      state.selectedEscolaId = id;
+      renderParticipacoesResumo();
+      renderEscolasGrid();
+      renderEscolaDetail();
+    }
+
+    function findEscolaIdByShortName(shortName) {
+      const norm = shortName.toLowerCase().trim();
+      const mapAliases = {
+        'marquês de sapucaí': 'Marquês de Sapucaí',
+        'a pesada': 'A Pesada',
+        'caprichosos': 'Caprichosos de Corumbá',
+        'major gama': 'Unidos da Major Gama',
+        'império do morro': 'Império do Morro',
+        'imperatriz': 'Imperatriz Corumbaense',
+        'acadêmicos': 'Acadêmicos do Pantanal',
+        'vila mamona': 'Unidos da Vila Mamona',
+        'estação primeira': 'Estação Primeira do Pantanal',
+        'mocidade da nova corumbá': 'Mocidade da Nova Corumbá'
+      };
+      const targetName = (mapAliases[norm] || shortName).toLowerCase();
+      const found = state.escolas.find(e =>
+        e.nome.toLowerCase().includes(targetName) ||
+        targetName.includes(e.nome.toLowerCase()) ||
+        formatEscolaNome(e.nome).toLowerCase() === targetName
+      );
+      return found ? found.id : null;
+    }
+
+    function renderEscolasGrid() {
+      const q = (document.getElementById('searchEscola')?.value || '').toLowerCase().trim();
+      const grid = document.getElementById('escolasGrid');
+      const list = state.escolas.filter(e =>
+        formatEscolaNome(e.nome).toLowerCase().includes(q) || e.nome.toLowerCase().includes(q)
+      );
+
+      grid.innerHTML = list.map(e => {
+        const active = e.id === state.selectedEscolaId;
+        const diaLabel = e.dia_desfile === '2027-02-07' ? '07/02' : e.dia_desfile === '2027-02-08' ? '08/02' : 'A definir';
+        return `
+          <button type="button" onclick="selectEscola('${e.id}')" class="text-left rounded-2xl p-4 transition cursor-pointer ${active ? 'bg-purple-950 text-white shadow-lg' : 'glass-card hover:border-purple-400 text-zinc-900'}">
+            <div class="flex items-center justify-between text-[11px] font-bold mb-1.5 ${active ? 'text-amber-300' : 'text-zinc-500'}">
+              <span>${diaLabel} • ${e.ordem_desfile ? e.ordem_desfile + 'ª' : '-'}</span>
+            </div>
+            <p class="font-extrabold text-sm leading-snug">${formatEscolaNome(e.nome)}</p>
+            <p class="text-xs mt-1 line-clamp-1 ${active ? 'text-purple-200' : 'text-zinc-500'}">
+              ${e.enredo ? 'Enredo: ' + e.enredo : 'Enredo: A definir'}
+            </p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getCargoRank(cargo) {
+      const c = String(cargo || '').toLowerCase().trim();
+      const idx = CARGO_PRIORITY.findIndex(item => c === item || c.startsWith(item + ' ') || c.includes(item));
+      return idx === -1 ? 999 : idx;
+    }
+
+    function renderEscolaDetail() {
+      const escola = state.escolas.find(e => e.id === state.selectedEscolaId) || state.escolas[0];
+      if (!escola) return;
+
+      const diaTexto = escola.dia_desfile === '2027-02-07'
+        ? 'Domingo • 07/02/2027'
+        : escola.dia_desfile === '2027-02-08'
+        ? 'Segunda • 08/02/2027'
+        : 'Desfile a definir';
+
+      document.getElementById('detailDesfileBadge').textContent = `${diaTexto} • ${escola.ordem_desfile || '-'}ª a desfilar`;
+      document.getElementById('detailNome').textContent = formatEscolaNome(escola.nome);
+
+      // Ícone do Instagram clicável (sem texto) na mesma linha, antes do Endereço
+      const igContainer = document.getElementById('detailInstagramAction');
+      const igUrl = normalizeUrl(escola.instagram);
+      if (igUrl) {
+        igContainer.innerHTML = `
+          <a href="${igUrl}" target="_blank" rel="noopener noreferrer" aria-label="Instagram de ${formatEscolaNome(escola.nome)}"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-700 text-white shadow-sm hover:opacity-90 transition shrink-0">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5zm4.25 3.25a5.25 5.25 0 1 1 0 10.5 5.25 5.25 0 0 1 0-10.5zm0 1.5a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5zm5.5-2.25a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z" />
+            </svg>
+          </a>
+        `;
+      } else {
+        igContainer.innerHTML = '';
+      }
+
+      document.getElementById('detailEndereco').textContent = escola.endereco ? `Endereço: ${escola.endereco}` : 'Endereço não informado';
+      document.getElementById('detailEnredo').textContent = escola.enredo || 'A definir';
+      document.getElementById('detailLancamento').textContent = formatDateBr(escola.data_lancamento_enredo);
+
+      // Samba Enredo vira botão clicável abrindo link em nova aba
+      const sambaContainer = document.getElementById('detailSambaAction');
+      const sambaUrl = normalizeUrl(escola.samba_enredo);
+      if (sambaUrl) {
+        sambaContainer.innerHTML = `
+          <a href="${sambaUrl}" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-purple-900 hover:bg-purple-800 text-white text-xs font-bold shadow-sm transition">
+            <svg class="w-4 h-4 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+            </svg>
+            <span>Ouvir Samba Enredo</span>
+          </a>
+        `;
+      } else {
+        sambaContainer.innerHTML = `<span class="text-sm font-semibold text-zinc-400 italic">Link não cadastrado</span>`;
+      }
+
+      const integrantes = state.integrantes
+        .filter(i => i.escola_id === escola.id)
+        .sort((a, b) => {
+          const rA = getCargoRank(a.cargo);
+          const rB = getCargoRank(b.cargo);
+          if (rA !== rB) return rA - rB;
+          return String(a.cargo || '').localeCompare(String(b.cargo || ''), 'pt-BR');
+        });
+
+      const listEl = document.getElementById('detailIntegrantesList');
+
+      if (integrantes.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full text-sm text-zinc-500 bg-zinc-50 rounded-xl p-4 border border-zinc-200">Nenhum integrante ou cargo cadastrado ainda. Clique em "+ Adicionar Cargo / Integrante".</div>`;
+        return;
+      }
+
+      listEl.innerHTML = integrantes.map(i => `
+        <div class="rounded-xl border border-zinc-200 bg-white p-3.5 flex items-start justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-purple-800">${i.cargo}</p>
+            <p class="text-sm font-bold text-zinc-900 mt-0.5">${i.nome || '<span class="italic text-zinc-400">Não informado</span>'}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openIntegranteModal('${i.id}')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-xs font-semibold text-zinc-700 cursor-pointer">Editar</button>
+            <button type="button" onclick="deleteIntegrante('${i.id}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700 cursor-pointer">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderEnredosAndExibicao() {
+      const tbody = document.getElementById('enredosTableBody');
+      tbody.innerHTML = state.escolas.map(e => {
+        const sambaUrl = normalizeUrl(e.samba_enredo);
+        const audioBtn = sambaUrl
+          ? `<a href="${sambaUrl}" target="_blank" rel="noopener noreferrer" aria-label="Ouvir samba de ${formatEscolaNome(e.nome)}"
+               class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-100 hover:bg-amber-200 text-purple-950 border border-amber-300 transition">
+               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                 <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+               </svg>
+             </a>`
+          : '';
+
+        return `
+          <tr>
+            <td class="py-3 px-3 font-bold text-zinc-900">${formatEscolaNome(e.nome)}</td>
+            <td class="py-3 px-3 text-zinc-600">${formatDateBr(e.data_lancamento_enredo)}</td>
+            <td class="py-3 px-3 text-zinc-800">${e.enredo || '<span class="italic text-zinc-400">A definir</span>'}</td>
+            <td class="py-3 px-3 text-right">
+              <div class="inline-flex items-center justify-end gap-2">
+                ${audioBtn}
+                <button type="button" onclick="selectEscola('${e.id}'); openEscolaEditModal();" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-bold cursor-pointer">Editar</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const calContainer = document.getElementById('exibicaoCalendarContainer');
+      calContainer.innerHTML = CALENDARIO_EXIBICAO_SEMANAS.map((semana, sIdx) => `
+        <div class="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-fuchsia-950">${semana.titulo}</h3>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-zinc-600 border border-zinc-200">
+              ${sIdx === 0 ? '1ª Semana de Exibição' : 'Semana Pré-Desfile'}
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+            ${semana.dias.map(item => {
+              const escId = findEscolaIdByShortName(item.escola);
+              const escolaObj = escId ? state.escolas.find(e => e.id === escId) : null;
+              const desfileTag = escolaObj && escolaObj.dia_desfile
+                ? (escolaObj.dia_desfile === '2027-02-07' ? `Desfile 07/02 • ${escolaObj.ordem_desfile || ''}º` : `Desfile 08/02 • ${escolaObj.ordem_desfile || ''}º`)
+                : '';
+              const clickAction = escId
+                ? `onclick="selectEscola('${escId}'); switchTab('escolas');"`
+                : '';
+              return `
+                <div ${clickAction} class="rounded-2xl overflow-hidden border border-pink-200/90 bg-white shadow-sm flex flex-col justify-between ${escId ? 'hover:border-fuchsia-700 hover:shadow-md transition cursor-pointer' : ''}">
+                  <div class="bg-gradient-to-r from-fuchsia-800 to-pink-700 text-white px-3 py-2.5 text-center">
+                    <div class="text-[11px] font-bold uppercase tracking-widest opacity-90">${item.dia}</div>
+                    <div class="text-base font-extrabold tracking-tight leading-tight mt-0.5">${item.data}</div>
+                  </div>
+                  <div class="bg-pink-50/90 px-3 py-4 flex-1 flex flex-col items-center justify-center text-center gap-1.5">
+                    <span class="text-sm font-extrabold text-zinc-900 leading-snug">${formatEscolaNome(item.escola)}</span>
+                    ${desfileTag ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/90 text-fuchsia-900 border border-pink-200">${desfileTag}</span>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDesfiles() {
+      const dia1 = state.escolas.filter(e => e.dia_desfile === '2027-02-07').sort((a, b) => Number(a.ordem_desfile || 99) - Number(b.ordem_desfile || 99));
+      const dia2 = state.escolas.filter(e => e.dia_desfile === '2027-02-08').sort((a, b) => Number(a.ordem_desfile || 99) - Number(b.ordem_desfile || 99));
+
+      const renderLista = (arr) => arr.map((e, idx) => `
+        <div class="flex items-center justify-between rounded-xl border border-zinc-200 bg-white px-4 py-3">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-purple-900 text-white text-xs font-extrabold flex items-center justify-center">${e.ordem_desfile || idx + 1}º</span>
+            <div>
+              <p class="text-sm font-bold text-zinc-900">${formatEscolaNome(e.nome)}</p>
+              <p class="text-xs text-zinc-500">${e.enredo || 'Enredo a definir'}</p>
+            </div>
+          </div>
+          <button type="button" onclick="selectEscola('${e.id}'); switchTab('escolas');" class="text-xs font-bold text-purple-800 hover:underline cursor-pointer">Ficha</button>
+        </div>
+      `).join('');
+
+      document.getElementById('desfileDia1').innerHTML = renderLista(dia1);
+      document.getElementById('desfileDia2').innerHTML = renderLista(dia2);
+    }
+
+    // Minutagem apenas das pautas com status "Exibida"
+    function renderExpediente() {
+      const exibidasComDuracao = state.pautas.filter(p => p.status === 'Exibida');
+      const totalSeconds = exibidasComDuracao.reduce((acc, p) => acc + parseDuracaoToSeconds(p.duracao), 0);
+
+      const valEl = document.getElementById('expedienteMinutagemValor');
+      const detEl = document.getElementById('expedienteMinutagemDetalhe');
+
+      if (valEl) valEl.textContent = formatSecondsToMinutagem(totalSeconds);
+      if (detEl) {
+        detEl.textContent = `Soma das durações das pautas com status "Exibida" (${exibidasComDuracao.length} pauta(s))`;
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openConfirmDelete(message, onConfirm) {
+      document.getElementById('confirmDeleteMessage').textContent = message;
+      state.pendingDeleteCallback = onConfirm;
+      document.getElementById('confirmDeleteModal').classList.remove('hidden');
+    }
+
+    document.getElementById('btnConfirmDeleteAction').addEventListener('click', async () => {
+      const fn = state.pendingDeleteCallback;
+      state.pendingDeleteCallback = null;
+      closeModal('confirmDeleteModal');
+      if (typeof fn === 'function') await fn();
+    });
+
+    function openPautaModal(pautaId = null) {
+      const pauta = pautaId ? state.pautas.find(p => p.id === pautaId) : null;
+      document.getElementById('pautaModalTitle').textContent = pauta ? 'Editar Pauta' : 'Nova Pauta';
+      document.getElementById('pautaId').value = pauta ? pauta.id : '';
+      document.getElementById('pautaRetranca').value = pauta ? pauta.retranca : '';
+      document.getElementById('pautaAssunto').value = pauta ? (pauta.assunto || '') : '';
+      document.getElementById('pautaGravacao').value = pauta && pauta.data_gravacao ? String(pauta.data_gravacao).slice(0, 10) : '';
+      document.getElementById('pautaExibicao').value = pauta && pauta.data_exibicao ? String(pauta.data_exibicao).slice(0, 10) : '';
+      document.getElementById('pautaDuracao').value = pauta ? (pauta.duracao || '') : '';
+      document.getElementById('pautaStatus').value = pauta ? (pauta.status || 'Falta produzir') : 'Falta produzir';
+
+      const marcadas = pauta ? getEscolasDaPauta(pauta.id).map(e => e.id) : [];
+      document.getElementById('pautaEscolasCheckboxes').innerHTML = state.escolas.map(e => `
+        <label class="flex items-center gap-2 text-xs font-semibold text-zinc-800 cursor-pointer">
+          <input type="checkbox" name="pautaEscola" value="${e.id}" ${marcadas.includes(e.id) ? 'checked' : ''} class="rounded border-zinc-400" />
+          <span>${formatEscolaNome(e.nome)}</span>
+        </label>
+      `).join('');
+
+      document.getElementById('pautaModal').classList.remove('hidden');
+    }
+
+    async function savePauta(ev) {
+      ev.preventDefault();
+      const btn = document.getElementById('btnSavePauta');
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      const id = document.getElementById('pautaId').value || ('p-' + Date.now());
+      const payload = {
+        id,
+        retranca: document.getElementById('pautaRetranca').value.trim().toUpperCase(),
+        assunto: document.getElementById('pautaAssunto').value.trim(),
+        data_gravacao: document.getElementById('pautaGravacao').value || '',
+        data_exibicao: document.getElementById('pautaExibicao').value || '',
+        duracao: document.getElementById('pautaDuracao').value.trim(),
+        status: document.getElementById('pautaStatus').value
+      };
+      const selectedEscolas = Array.from(document.querySelectorAll('input[name="pautaEscola"]:checked')).map(el => el.value);
+
+      const ok = await postToSheets({
+        action: 'savePauta',
+        pauta: payload,
+        escolas: selectedEscolas
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Salvar na Planilha';
+      if (ok) closeModal('pautaModal');
+    }
+
+    function deletePauta(id) {
+      openConfirmDelete('Deseja excluir esta pauta da planilha?', async () => {
+        await postToSheets({ action: 'deletePauta', id });
+      });
+    }
+
+    function openEscolaEditModal() {
+      const escola = state.escolas.find(e => e.id === state.selectedEscolaId);
+      if (!escola) return;
+      document.getElementById('escolaModalTitle').textContent = `Editar — ${formatEscolaNome(escola.nome)}`;
+      document.getElementById('escolaEnredo').value = escola.enredo || '';
+      document.getElementById('escolaLancamento').value = escola.data_lancamento_enredo ? String(escola.data_lancamento_enredo).slice(0, 10) : '';
+      document.getElementById('escolaSamba').value = escola.samba_enredo || '';
+      document.getElementById('escolaInstagram').value = escola.instagram || '';
+      document.getElementById('escolaEndereco').value = escola.endereco || '';
+      document.getElementById('escolaModal').classList.remove('hidden');
+    }
+
+    async function saveEscola(ev) {
+      ev.preventDefault();
+      const escola = state.escolas.find(e => e.id === state.selectedEscolaId);
+      if (!escola) return;
+
+      const btn = document.getElementById('btnSaveEscola');
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      const updated = {
+        ...escola,
+        enredo: document.getElementById('escolaEnredo').value.trim(),
+        data_lancamento_enredo: document.getElementById('escolaLancamento').value || '',
+        samba_enredo: document.getElementById('escolaSamba').value.trim(),
+        instagram: document.getElementById('escolaInstagram').value.trim(),
+        endereco: document.getElementById('escolaEndereco').value.trim()
+      };
+
+      const ok = await postToSheets({
+        action: 'saveEscola',
+        escola: updated
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Salvar na Planilha';
+      if (ok) closeModal('escolaModal');
+    }
+
+    function openIntegranteModal(intId = null) {
+      const item = intId ? state.integrantes.find(i => i.id === intId) : null;
+      document.getElementById('integranteModalTitle').textContent = item ? 'Editar Cargo / Integrante' : 'Novo Cargo / Integrante';
+      document.getElementById('integranteId').value = item ? item.id : '';
+      document.getElementById('integranteCargo').value = item ? item.cargo : '';
+      document.getElementById('integranteNome').value = item ? (item.nome || '') : '';
+      document.getElementById('integranteModal').classList.remove('hidden');
+    }
+
+    async function saveIntegrante(ev) {
+      ev.preventDefault();
+      const btn = document.getElementById('btnSaveIntegrante');
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      const id = document.getElementById('integranteId').value || ('int-' + Date.now());
+      const payload = {
+        id,
+        escola_id: state.selectedEscolaId,
+        cargo: document.getElementById('integranteCargo').value.trim(),
+        nome: document.getElementById('integranteNome').value.trim()
+      };
+
+      const ok = await postToSheets({
+        action: 'saveIntegrante',
+        integrante: payload
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'Salvar na Planilha';
+      if (ok) closeModal('integranteModal');
+    }
+
+    function deleteIntegrante(id) {
+      openConfirmDelete('Remover este cargo/integrante da planilha?', async () => {
+        await postToSheets({ action: 'deleteIntegrante', id });
+      });
+    }
+
+    function openConfigModal() {
+      document.getElementById('cfgUrl').value = getScriptUrl();
+      document.getElementById('configModal').classList.remove('hidden');
+    }
+
+    function saveConfig(ev) {
+      ev.preventDefault();
+      const url = document.getElementById('cfgUrl').value.trim();
+      localStorage.setItem(STORAGE_CFG_KEY, url);
+      closeModal('configModal');
+      refreshAllData();
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify({
+        escolas: state.escolas,
+        integrantes: state.integrantes,
+        pautas: state.pautas,
+        participacoes: state.participacoes,
+        exportedAt: new Date().toISOString()
+      }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'carnaval-corumba-2027-tvm-sheets-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showFeedback('Backup JSON exportado com sucesso.', 'success');
+    }
+
+    setInterval(() => {
+      if (getScriptUrl() && !document.querySelector('.fixed:not(.hidden)')) {
+        refreshAllData(true);
+      }
+    }, 30000);
+
+    refreshAllData();
+  </script>
+</body>
+</html>
